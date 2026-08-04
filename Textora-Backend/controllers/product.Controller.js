@@ -3,6 +3,7 @@ import Product from "../models/Product.model.js";
 // Add Product
 export async function addProduct(req, res) {
     try {
+        const imageUrls = req.files?.map(file => file.path) || [];
         const {
             productName,
             description,
@@ -13,7 +14,6 @@ export async function addProduct(req, res) {
             stock,
             colors,
             sizes,
-            images,
         } = req.body;
 
         // Check required fields
@@ -43,7 +43,7 @@ export async function addProduct(req, res) {
             stock,
             colors,
             sizes,
-            images,
+            images: imageUrls
         });
 
         return res.status(201).json({
@@ -134,6 +134,14 @@ export async function updateProduct(req, res) {
                 message: "Product not found.",
             });
         }
+        let imageUrls = product.images;
+
+        if (req.files && req.files.length > 0) {
+            imageUrls = req.files.map(file => file.path);
+        }
+
+        product.images = imageUrls;
+
 
         // Check product owner
         if (product.supplier.toString() !== req.user._id.toString()) {
@@ -146,7 +154,10 @@ export async function updateProduct(req, res) {
         // Update product
         const updatedProduct = await Product.findByIdAndUpdate(
             id,
-            req.body,
+            {
+                ...req.body,
+                images: imageUrls,
+            },
             {
                 new: true,
                 runValidators: true,

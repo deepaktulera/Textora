@@ -112,12 +112,12 @@ export async function loginUser(req, res) {
             success: true,
             message: "Login successful.",
             token,
-            // user: {
-            //     id: user._id,
-            //     fullName: user.fullName,
-            //     email: user.email,
-            //     role: user.role,
-            // },
+            user: {
+                id: user._id,
+                fullName: user.fullName,
+                email: user.email,
+                role: user.role,
+            },
         });
 
     } catch (err) {
