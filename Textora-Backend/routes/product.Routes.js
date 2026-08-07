@@ -41,7 +41,7 @@ router.patch(
   uploadImage.array("images", 5),
   updateProduct
 );
-
+//delete route
 router.delete(
   "/:id",
   verifyToken,
