@@ -1,11 +1,53 @@
-import express from 'express'
+import express from "express";
 
-const router = express.Router()
+import {
+    placeOrder,
+    getOrders,
+    getOrder,
+    updateOrder,
+    cancelOrder,
+} from "../controllers/order.controller.js";
 
-router.post("/", verifyToken, checkRole("buyer"), placeOrder);
-router.get("/", verifyToken, getOrders);
-router.get("/:id", verifyToken, getOrder);
-router.patch("/:id", verifyToken, checkRole("supplier"), updateOrder);
-router.delete("/:id", verifyToken, checkRole("buyer"), cancelOrder);
+import { verifyToken } from "../middleware/verifyToken.js";
+import { checkRole } from "../middleware/checkRole.js";
 
-export default router
+const router = express.Router();
+
+// Buyer Routes
+router.post(
+    "/",
+    verifyToken,
+    checkRole("buyer"),
+    placeOrder
+);
+
+// Buyer & Supplier
+router.get(
+    "/",
+    verifyToken,
+    getOrders
+);
+
+router.get(
+    "/:id",
+    verifyToken,
+    getOrder
+);
+
+// Supplier Routes
+router.patch(
+    "/:id",
+    verifyToken,
+    checkRole("supplier"),
+    updateOrder
+);
+
+// Buyer Routes
+router.delete(
+    "/:id",
+    verifyToken,
+    checkRole("buyer"),
+    cancelOrder
+);
+
+export default router;

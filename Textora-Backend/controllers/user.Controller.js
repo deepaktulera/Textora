@@ -1,71 +1,91 @@
 import User from "../models/User.model.js";
 
-// Get all users
+// Get All Users
 export async function getUsers(req, res) {
     try {
+
         const users = await User.find().select("-password");
 
         return res.status(200).json({
             success: true,
-            message: "Users fetched successfully.",
+            count: users.length,
             users,
         });
 
     } catch (error) {
+
+        console.error(error);
+
         return res.status(500).json({
             success: false,
             message: "Internal Server Error.",
         });
+
     }
 }
 
-// Get single user
-export async function getUser(req, res) {
-    try {
-        const { id } = req.params;
-
-        const user = await User.findById(id).select("-password");
-
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                message: "User not found.",
-            });
-        }
-
-        return res.status(200).json({
-            success: true,
-            message: "User fetched successfully.",
-            user,
-        });
-
-    } catch (error) {
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error.",
-        });
-    }
-}
-
-// Get logged-in user
+// Get Logged In User
 export async function getProfile(req, res) {
+
     try {
+
         return res.status(200).json({
             success: true,
             user: req.user,
         });
 
     } catch (error) {
+
+        console.error(error);
+
         return res.status(500).json({
             success: false,
             message: "Internal Server Error.",
         });
+
     }
+
 }
 
-// Update logged-in user
-export async function updateUser(req, res) {
+// Get Single User
+export async function getUser(req, res) {
+
     try {
+
+        const user = await User.findById(req.params.id).select("-password");
+
+        if (!user) {
+
+            return res.status(404).json({
+                success: false,
+                message: "User not found.",
+            });
+
+        }
+
+        return res.status(200).json({
+            success: true,
+            user,
+        });
+
+    } catch (error) {
+
+        console.error(error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal Server Error.",
+        });
+
+    }
+
+}
+
+// Update Profile
+export async function updateUser(req, res) {
+
+    try {
+
         const { fullName, avatar } = req.body;
 
         const updatedUser = await User.findByIdAndUpdate(
@@ -82,32 +102,44 @@ export async function updateUser(req, res) {
 
         return res.status(200).json({
             success: true,
-            message: "Profile updated successfully.",
+            message: "Profile Updated Successfully.",
             user: updatedUser,
         });
 
     } catch (error) {
+
+        console.error(error);
+
         return res.status(500).json({
             success: false,
             message: "Internal Server Error.",
         });
+
     }
+
 }
 
-// Delete logged-in user
+// Delete Profile
 export async function deleteUser(req, res) {
+
     try {
+
         await User.findByIdAndDelete(req.user._id);
 
         return res.status(200).json({
             success: true,
-            message: "Account deleted successfully.",
+            message: "Account Deleted Successfully.",
         });
 
     } catch (error) {
+
+        console.error(error);
+
         return res.status(500).json({
             success: false,
             message: "Internal Server Error.",
         });
+
     }
+
 }

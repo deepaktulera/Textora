@@ -15,11 +15,38 @@ const router = express.Router();
 
 // Public Routes
 router.get("/", allProducts);
+
+// // Supplier Routes
+// router.get(
+//   "/my-products",
+//   verifyToken,
+//   checkRole("supplier"),
+//   getMyProducts
+// );
+
 router.get("/:id", getProduct);
 
-// Supplier Routes
-router.post("/", verifyToken, checkRole("supplier"), uploadImage.array("images", 5), addProduct);
-router.patch("/:id", verifyToken, checkRole("supplier"), uploadImage.array("images", 5), updateProduct);
-router.delete("/:id", verifyToken, checkRole("supplier"), deleteProduct);
+router.post(
+  "/",
+  verifyToken,
+  checkRole("supplier"),
+  uploadImage.array("images", 5),
+  addProduct
+);
+
+router.patch(
+  "/:id",
+  verifyToken,
+  checkRole("supplier"),
+  uploadImage.array("images", 5),
+  updateProduct
+);
+
+router.delete(
+  "/:id",
+  verifyToken,
+  checkRole("supplier"),
+  deleteProduct
+);
 
 export default router;

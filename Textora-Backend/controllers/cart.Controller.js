@@ -4,8 +4,10 @@ import Product from "../models/Product.model.js";
 // Add to Cart
 export async function addToCart(req, res) {
     try {
+
         const { productId, quantity } = req.body;
 
+        // Validate fields
         if (!productId || !quantity) {
             return res.status(400).json({
                 success: false,
@@ -13,6 +15,7 @@ export async function addToCart(req, res) {
             });
         }
 
+        // Find product
         const product = await Product.findById(productId);
 
         if (!product) {
@@ -22,6 +25,15 @@ export async function addToCart(req, res) {
             });
         }
 
+        // Check stock
+        if (quantity > product.stock) {
+            return res.status(400).json({
+                success: false,
+                message: "Requested quantity exceeds available stock.",
+            });
+        }
+
+        // Check minimum order quantity
         if (quantity < product.minimumOrderQuantity) {
             return res.status(400).json({
                 success: false,
@@ -29,26 +41,37 @@ export async function addToCart(req, res) {
             });
         }
 
-        const existingCart = await Cart.findOne({
+        // Check existing cart item
+        let cart = await Cart.findOne({
             user: req.user._id,
             productId,
         });
 
-        if (existingCart) {
-            existingCart.quantity += quantity;
-            existingCart.price =
-                existingCart.quantity * product.price;
+        if (cart) {
 
-            await existingCart.save();
+            const updatedQuantity = cart.quantity + quantity;
+
+            if (updatedQuantity > product.stock) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Requested quantity exceeds available stock.",
+                });
+            }
+
+            cart.quantity = updatedQuantity;
+            cart.price = updatedQuantity * product.price;
+
+            await cart.save();
 
             return res.status(200).json({
                 success: true,
                 message: "Cart updated successfully.",
-                cart: existingCart,
+                cart,
             });
         }
 
-        const cart = await Cart.create({
+        // Create cart item
+        cart = await Cart.create({
             user: req.user._id,
             productId,
             quantity,
@@ -62,6 +85,9 @@ export async function addToCart(req, res) {
         });
 
     } catch (error) {
+
+        console.error("Add To Cart Error:", error);
+
         return res.status(500).json({
             success: false,
             message: "Internal Server Error.",
@@ -72,18 +98,45 @@ export async function addToCart(req, res) {
 // Get Cart
 export async function getCart(req, res) {
     try {
-        const cart = await Cart.find({
+
+        let cart = await Cart.find({
             user: req.user._id,
         })
             .populate("productId")
-            .populate("user", "fullName email");
+            .populate("user", "fullName email")
+            .sort({ createdAt: -1 });
+
+        // Find invalid cart items
+        const invalidItems = cart.filter(item => item.productId === null);
+
+        // Delete them from DB
+        if (invalidItems.length > 0) {
+            await Cart.deleteMany({
+                _id: {
+                    $in: invalidItems.map(item => item._id),
+                },
+            });
+        }
+
+        // Keep only valid items
+        cart = cart.filter(item => item.productId !== null);
 
         return res.status(200).json({
             success: true,
+            count: cart.length,
+            cart,
+        });
+
+        return res.status(200).json({
+            success: true,
+            count: cart.length,
             cart,
         });
 
     } catch (error) {
+
+        console.error("Get Cart Error:", error);
+
         return res.status(500).json({
             success: false,
             message: "Internal Server Error.",
@@ -94,8 +147,16 @@ export async function getCart(req, res) {
 // Update Cart
 export async function updateCart(req, res) {
     try {
+
         const { productId } = req.params;
         const { quantity } = req.body;
+
+        if (!quantity) {
+            return res.status(400).json({
+                success: false,
+                message: "Quantity is required.",
+            });
+        }
 
         const cart = await Cart.findOne({
             user: req.user._id,
@@ -110,6 +171,20 @@ export async function updateCart(req, res) {
         }
 
         const product = await Product.findById(productId);
+
+        if (!product) {
+            return res.status(404).json({
+                success: false,
+                message: "Product not found.",
+            });
+        }
+
+        if (quantity > product.stock) {
+            return res.status(400).json({
+                success: false,
+                message: "Requested quantity exceeds available stock.",
+            });
+        }
 
         if (quantity < product.minimumOrderQuantity) {
             return res.status(400).json({
@@ -130,6 +205,9 @@ export async function updateCart(req, res) {
         });
 
     } catch (error) {
+
+        console.error("Update Cart Error:", error);
+
         return res.status(500).json({
             success: false,
             message: "Internal Server Error.",
@@ -137,9 +215,10 @@ export async function updateCart(req, res) {
     }
 }
 
-// Remove from Cart
+// Remove From Cart
 export async function removeFromCart(req, res) {
     try {
+
         const { productId } = req.params;
 
         const cart = await Cart.findOneAndDelete({
@@ -160,6 +239,9 @@ export async function removeFromCart(req, res) {
         });
 
     } catch (error) {
+
+        console.error("Remove Cart Error:", error);
+
         return res.status(500).json({
             success: false,
             message: "Internal Server Error.",

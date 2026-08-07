@@ -1,4 +1,5 @@
 import express from "express";
+
 import {
     addToCart,
     getCart,
@@ -11,12 +12,34 @@ import { checkRole } from "../middleware/checkRole.js";
 
 const router = express.Router();
 
-router.post("/", verifyToken, checkRole("buyer"), addToCart);
+// Buyer Routes
 
-router.get("/", verifyToken, checkRole("buyer"), getCart);
+router.post(
+    "/",
+    verifyToken,
+    checkRole("buyer"),
+    addToCart
+);
 
-router.patch("/:productId", verifyToken, checkRole("buyer"), updateCart);
+router.get(
+    "/",
+    verifyToken,
+    checkRole("buyer"),
+    getCart
+);
 
-router.delete("/:productId", verifyToken, checkRole("buyer"), removeFromCart);
+router.patch(
+    "/:productId",
+    verifyToken,
+    checkRole("buyer"),
+    updateCart
+);
+
+router.delete(
+    "/:productId",
+    verifyToken,
+    checkRole("buyer"),
+    removeFromCart
+);
 
 export default router;

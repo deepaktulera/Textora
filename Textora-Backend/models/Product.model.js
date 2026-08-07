@@ -21,15 +21,15 @@ const productSchema = new mongoose.Schema(
     },
 
     category: {
-      type: String,
+      type: [String],
       enum: ["T-Shirt", "Jeans", "Hoodie"],
-      required: true,
+      required: true
     },
 
     fabricType: {
-      type: String,
+      type: [String],
       enum: ["Cotton", "Denim", "Silk"],
-      required: true,
+      required: true
     },
 
     price: {

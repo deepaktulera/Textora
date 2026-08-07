@@ -3,7 +3,16 @@ import Product from "../models/Product.model.js";
 // Add Product
 export async function addProduct(req, res) {
     try {
-        const imageUrls = req.files?.map(file => file.path) || [];
+        let imageUrls = [];
+
+        if (req.files && req.files.length > 0) {
+            imageUrls = req.files.map(file => file.path);
+        } else if (req.body.images) {
+            imageUrls = Array.isArray(req.body.images)
+                ? req.body.images
+                : [req.body.images];
+        }
+
         const {
             productName,
             description,
@@ -14,16 +23,17 @@ export async function addProduct(req, res) {
             stock,
             colors,
             sizes,
+            isAvailable,
         } = req.body;
 
-        // Check required fields
         if (
             !productName ||
             !description ||
             !category ||
             !fabricType ||
-            price === undefined ||
-            stock === undefined
+            price == null ||
+            minimumOrderQuantity == null ||
+            stock == null
         ) {
             return res.status(400).json({
                 success: false,
@@ -31,11 +41,10 @@ export async function addProduct(req, res) {
             });
         }
 
-        // Create product
         const product = await Product.create({
             supplier: req.user._id,
-            productName,
-            description,
+            productName: productName.trim(),
+            description: description.trim(),
             category,
             fabricType,
             price,
@@ -43,7 +52,8 @@ export async function addProduct(req, res) {
             stock,
             colors,
             sizes,
-            images: imageUrls
+            images: imageUrls,
+            isAvailable,
         });
 
         return res.status(201).json({
@@ -53,7 +63,7 @@ export async function addProduct(req, res) {
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("Add Product Error:", error);
 
         return res.status(500).json({
             success: false,
@@ -62,11 +72,10 @@ export async function addProduct(req, res) {
     }
 }
 
-// Get all products
+// Get All Products
 export async function allProducts(req, res) {
     try {
 
-        // Find all products
         const products = await Product.find()
             .populate("supplier", "fullName email")
             .sort({ createdAt: -1 });
@@ -78,7 +87,8 @@ export async function allProducts(req, res) {
         });
 
     } catch (error) {
-        console.error(error);
+
+        console.error("Get Products Error:", error);
 
         return res.status(500).json({
             success: false,
@@ -87,13 +97,12 @@ export async function allProducts(req, res) {
     }
 }
 
-// Get single product
+// Get Single Product
 export async function getProduct(req, res) {
     try {
 
         const { id } = req.params;
 
-        // Find product by id
         const product = await Product.findById(id)
             .populate("supplier", "fullName email");
 
@@ -110,7 +119,8 @@ export async function getProduct(req, res) {
         });
 
     } catch (error) {
-        console.error(error);
+
+        console.error("Get Product Error:", error);
 
         return res.status(500).json({
             success: false,
@@ -119,13 +129,12 @@ export async function getProduct(req, res) {
     }
 }
 
-// Update product
+// Update Product
 export async function updateProduct(req, res) {
     try {
 
         const { id } = req.params;
 
-        // Find product
         const product = await Product.findById(id);
 
         if (!product) {
@@ -134,16 +143,7 @@ export async function updateProduct(req, res) {
                 message: "Product not found.",
             });
         }
-        let imageUrls = product.images;
 
-        if (req.files && req.files.length > 0) {
-            imageUrls = req.files.map(file => file.path);
-        }
-
-        product.images = imageUrls;
-
-
-        // Check product owner
         if (product.supplier.toString() !== req.user._id.toString()) {
             return res.status(403).json({
                 success: false,
@@ -151,7 +151,16 @@ export async function updateProduct(req, res) {
             });
         }
 
-        // Update product
+        let imageUrls = product.images;
+
+        if (req.files && req.files.length > 0) {
+            imageUrls = req.files.map(file => file.path);
+        } else if (req.body.images) {
+            imageUrls = Array.isArray(req.body.images)
+                ? req.body.images
+                : [req.body.images];
+        }
+
         const updatedProduct = await Product.findByIdAndUpdate(
             id,
             {
@@ -171,7 +180,8 @@ export async function updateProduct(req, res) {
         });
 
     } catch (error) {
-        console.error(error);
+
+        console.error("Update Product Error:", error);
 
         return res.status(500).json({
             success: false,
@@ -180,13 +190,12 @@ export async function updateProduct(req, res) {
     }
 }
 
-// Delete product
+// Delete Product
 export async function deleteProduct(req, res) {
     try {
 
         const { id } = req.params;
 
-        // Find product
         const product = await Product.findById(id);
 
         if (!product) {
@@ -196,7 +205,6 @@ export async function deleteProduct(req, res) {
             });
         }
 
-        // Check product owner
         if (product.supplier.toString() !== req.user._id.toString()) {
             return res.status(403).json({
                 success: false,
@@ -204,7 +212,6 @@ export async function deleteProduct(req, res) {
             });
         }
 
-        // Delete product
         await Product.findByIdAndDelete(id);
 
         return res.status(200).json({
@@ -213,7 +220,8 @@ export async function deleteProduct(req, res) {
         });
 
     } catch (error) {
-        console.error(error);
+
+        console.error("Delete Product Error:", error);
 
         return res.status(500).json({
             success: false,

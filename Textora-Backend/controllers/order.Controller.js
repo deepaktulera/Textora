@@ -1,9 +1,10 @@
 import Order from "../models/Order.model.js";
 import Cart from "../models/Cart.model.js";
 
-// Place Order+
+// Place Order
 export async function placeOrder(req, res) {
     try {
+
         const cartItems = await Cart.find({
             user: req.user._id,
         }).populate("productId");
@@ -18,6 +19,7 @@ export async function placeOrder(req, res) {
         let totalAmount = 0;
 
         const products = cartItems.map((item) => {
+
             totalAmount += item.price;
 
             return {
@@ -25,6 +27,7 @@ export async function placeOrder(req, res) {
                 quantity: item.quantity,
                 price: item.price,
             };
+
         });
 
         const order = await Order.create({
@@ -45,50 +48,67 @@ export async function placeOrder(req, res) {
         });
 
     } catch (error) {
+
+        console.error("Place Order Error:", error);
+
         return res.status(500).json({
             success: false,
             message: "Internal Server Error.",
         });
+
     }
 }
 
-// Get All Orders
+// Get Orders
 export async function getOrders(req, res) {
     try {
-        let orders;
+
+        let orders = [];
 
         if (req.user.role === "buyer") {
+
             orders = await Order.find({
                 buyer: req.user._id,
             })
                 .populate("buyer", "fullName email")
                 .populate("supplier", "fullName email")
-                .populate("products.product");
+                .populate("products.product")
+                .sort({ createdAt: -1 });
+
         } else {
+
             orders = await Order.find({
                 supplier: req.user._id,
             })
                 .populate("buyer", "fullName email")
                 .populate("supplier", "fullName email")
-                .populate("products.product");
+                .populate("products.product")
+                .sort({ createdAt: -1 });
+
         }
 
         return res.status(200).json({
             success: true,
+            count: orders.length,
             orders,
         });
 
     } catch (error) {
+
+        console.error("Get Orders Error:", error);
+
         return res.status(500).json({
             success: false,
             message: "Internal Server Error.",
         });
+
     }
 }
 
 // Get Single Order
 export async function getOrder(req, res) {
     try {
+
         const { id } = req.params;
 
         const order = await Order.findById(id)
@@ -109,16 +129,21 @@ export async function getOrder(req, res) {
         });
 
     } catch (error) {
+
+        console.error("Get Order Error:", error);
+
         return res.status(500).json({
             success: false,
             message: "Internal Server Error.",
         });
+
     }
 }
 
 // Update Order Status
 export async function updateOrder(req, res) {
     try {
+
         const { id } = req.params;
         const { status } = req.body;
 
@@ -131,27 +156,39 @@ export async function updateOrder(req, res) {
             });
         }
 
+        if (order.supplier.toString() !== req.user._id.toString()) {
+            return res.status(403).json({
+                success: false,
+                message: "Access denied.",
+            });
+        }
+
         order.status = status;
 
         await order.save();
 
         return res.status(200).json({
             success: true,
-            message: "Order updated successfully.",
+            message: "Order status updated successfully.",
             order,
         });
 
     } catch (error) {
+
+        console.error("Update Order Error:", error);
+
         return res.status(500).json({
             success: false,
             message: "Internal Server Error.",
         });
+
     }
 }
 
 // Cancel Order
 export async function cancelOrder(req, res) {
     try {
+
         const { id } = req.params;
 
         const order = await Order.findById(id);
@@ -170,6 +207,13 @@ export async function cancelOrder(req, res) {
             });
         }
 
+        if (order.status === "Delivered") {
+            return res.status(400).json({
+                success: false,
+                message: "Delivered order cannot be cancelled.",
+            });
+        }
+
         order.status = "Cancelled";
 
         await order.save();
@@ -181,9 +225,13 @@ export async function cancelOrder(req, res) {
         });
 
     } catch (error) {
+
+        console.error("Cancel Order Error:", error);
+
         return res.status(500).json({
             success: false,
             message: "Internal Server Error.",
         });
+
     }
 }

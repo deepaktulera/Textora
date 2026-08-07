@@ -1,20 +1,23 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.model.js";
 
+// Verify JWT Token
 export async function verifyToken(req, res, next) {
     try {
-        // Get Authorization header
-        const header = req.headers.authorization;
 
-        if (!header) {
+        // Get authorization header
+        const authHeader = req.headers.authorization;
+
+        // Check if header exists
+        if (!authHeader) {
             return res.status(401).json({
                 success: false,
                 message: "Authorization header is missing.",
             });
         }
 
-        // Check Bearer token format
-        if (!header.startsWith("Bearer ")) {
+        // Check Bearer format
+        if (!authHeader.startsWith("Bearer ")) {
             return res.status(401).json({
                 success: false,
                 message: "Invalid authorization format.",
@@ -22,21 +25,15 @@ export async function verifyToken(req, res, next) {
         }
 
         // Extract token
-        const token = header.split(" ")[1];
+        const token = authHeader.split(" ")[1];
 
-        if (!token) {
-            return res.status(401).json({
-                success: false,
-                message: "Token is missing.",
-            });
-        }
-
-        // Verify JWT
+        // Verify token
         const decoded = jwt.verify(token, process.env.SECRET_KEY);
 
         // Find user
         const user = await User.findById(decoded.id).select("-password");
 
+        // Check user exists
         if (!user) {
             return res.status(404).json({
                 success: false,
@@ -47,13 +44,31 @@ export async function verifyToken(req, res, next) {
         // Attach user to request
         req.user = user;
 
-        // Continue
         next();
 
     } catch (error) {
-        return res.status(401).json({
+
+        console.error("Verify Token Error:", error);
+
+        // JWT Expired
+        if (error.name === "TokenExpiredError") {
+            return res.status(401).json({
+                success: false,
+                message: "Token expired. Please login again.",
+            });
+        }
+
+        // Invalid JWT
+        if (error.name === "JsonWebTokenError") {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid token.",
+            });
+        }
+
+        return res.status(500).json({
             success: false,
-            message: "Invalid or expired token.",
+            message: "Internal Server Error.",
         });
     }
 }
