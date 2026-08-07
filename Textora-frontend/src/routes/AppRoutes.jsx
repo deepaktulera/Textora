@@ -15,6 +15,7 @@ import MyProducts from "../pages/MyProducts";
 
 import ProtectedRoute from "./ProtectedRoute";
 import useAuth from "../hooks/useAuth";
+import Checkout from "../pages/Checkout";
 
 function SupplierRoute({ children }) {
 
@@ -89,6 +90,15 @@ export default function AppRoutes() {
                     element={
                         <BuyerRoute>
                             <ShoppingCart />
+                        </BuyerRoute>
+                    }
+                />
+
+                <Route
+                    path="/checkout"
+                    element={
+                        <BuyerRoute>
+                            <Checkout />
                         </BuyerRoute>
                     }
                 />

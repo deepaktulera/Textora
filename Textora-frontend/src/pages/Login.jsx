@@ -88,7 +88,7 @@ const Login = () => {
                 <button
                     type="submit"
                     disabled={loading}
-                    className="w-full bg-indi   go-600 text-white py-3 rounded-lg disabled:bg-gray-400"
+                    className="w-full bg-indigo-600 text-white py-3 rounded-lg disabled:bg-gray-400"
                 >
                     {loading ? "Logging In..." : "Login"}
                 </button>

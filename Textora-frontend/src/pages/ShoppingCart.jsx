@@ -13,7 +13,6 @@ const ShoppingCart = () => {
 
     const [cart, setCart] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [placingOrder, setPlacingOrder] = useState(false);
 
     async function fetchCart() {
 
@@ -40,33 +39,6 @@ const ShoppingCart = () => {
         fetchCart();
 
     }, []);
-
-    async function handleCheckout() {
-
-        try {
-
-            setPlacingOrder(true);
-
-            await placeOrder();
-
-            alert("Order placed successfully.");
-
-            navigate("/orders");
-
-        } catch (error) {
-
-            alert(
-                error.response?.data?.message ||
-                "Unable to place order."
-            );
-
-        } finally {
-
-            setPlacingOrder(false);
-
-        }
-
-    }
 
     const total = cart.reduce(
         (sum, item) => sum + item.price,
@@ -140,13 +112,10 @@ const ShoppingCart = () => {
                             </div>
 
                             <button
-                                onClick={handleCheckout}
-                                disabled={placingOrder}
-                                className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400 text-white px-8 py-3 rounded-lg"
+                                onClick={() => navigate("/checkout")}
+                                className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-lg"
                             >
-                                {placingOrder
-                                    ? "Placing..."
-                                    : "Place Order"}
+                                Proceed to Checkout
                             </button>
 
                         </div>

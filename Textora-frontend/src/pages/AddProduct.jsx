@@ -215,14 +215,19 @@ const AddProduct = () => {
                             className="border rounded-lg p-3"
                         />
 
-                        <input
-                            type="text"
-                            name="sizes"
-                            placeholder="Sizes (S,M,L,XL)"
-                            value={formData.sizes}
+                        <select
+                            name="fabricType"
+                            value={formData.fabricType}
                             onChange={handleChange}
                             className="border rounded-lg p-3"
-                        />
+                            required
+                        >
+                            <option value="">Select Size</option>
+                            <option value="Cotton">S</option>
+                            <option value="Denim">M</option>
+                            <option value="Silk">L</option>
+                            <option value="Silk">XL</option>
+                        </select>
 
                         <input
                             type="file"
