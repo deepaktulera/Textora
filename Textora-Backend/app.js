@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import cors from 'cors'
 import connectDatabase from "./config/database.js";
 
+
 import authRoutes from "./routes/auth.routes.js";
 import productRoutes from "./routes/product.routes.js";
 import userRoutes from "./routes/user.routes.js";
