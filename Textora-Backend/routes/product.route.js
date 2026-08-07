@@ -1,15 +1,9 @@
 import express from "express";
-import {
-  addProduct,
-  allProducts,
-  getProduct,
-  updateProduct,
-  deleteProduct,
-} from "../controllers/product.controller.js";
 
 import { verifyToken } from "../middleware/verifyToken.js";
 import { checkRole } from "../middleware/checkRole.js";
 import uploadImage from "../middleware/uploadImage.js";
+import { addProduct, allProducts, deleteProduct, getProduct, updateProduct } from "../controller/product.controller.js";
 
 const router = express.Router();
 

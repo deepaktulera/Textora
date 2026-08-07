@@ -1,45 +1,47 @@
 import express from "express";
 
-import {
-    addToCart,
-    getCart,
-    updateCart,
-    removeFromCart,
-} from "../controllers/cart.controller.js";
 
 import { verifyToken } from "../middleware/verifyToken.js";
 import { checkRole } from "../middleware/checkRole.js";
+import { cancelOrder, getOrder, getOrders, placeOrder, updateOrder } from "../controller/order.controller.js";
 
 const router = express.Router();
 
 // Buyer Routes
-
 router.post(
     "/",
     verifyToken,
     checkRole("buyer"),
-    addToCart
+    placeOrder
 );
 
+// Buyer & Supplier
 router.get(
     "/",
     verifyToken,
-    checkRole("buyer"),
-    getCart
+    getOrders
 );
 
+router.get(
+    "/:id",
+    verifyToken,
+    getOrder
+);
+
+// Supplier Routes
 router.patch(
-    "/:productId",
+    "/:id",
     verifyToken,
-    checkRole("buyer"),
-    updateCart
+    checkRole("supplier"),
+    updateOrder
 );
 
+// Buyer Routes
 router.delete(
-    "/:productId",
+    "/:id",
     verifyToken,
     checkRole("buyer"),
-    removeFromCart
+    cancelOrder
 );
 
 export default router;

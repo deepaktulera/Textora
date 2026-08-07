@@ -1,12 +1,7 @@
 import express from "express";
-import {
-    deleteUser,
-    getUser,
-    getUsers,
-    getProfile,
-    updateUser,
-} from "../controllers/user.Controller.js";
+
 import { verifyToken } from "../middleware/verifyToken.js";
+import { deleteUser, getProfile, getUser, getUsers, updateUser } from "../controller/user.controller.js";
 
 const router = express.Router();
 
